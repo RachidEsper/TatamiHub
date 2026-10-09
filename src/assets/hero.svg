@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 610" role="img" aria-label="Ilustración de entrenamiento de artes marciales">
+  <defs><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#2d333d"/><stop offset="1" stop-color="#111318"/></linearGradient></defs>
+  <rect width="760" height="610" rx="28" fill="#1c2027"/>
+  <circle cx="568" cy="145" r="135" fill="#d63b3b" opacity=".16"/>
+  <path d="M0 445 760 335v275H0z" fill="url(#floor)"/>
+  <path d="M0 507 760 399M0 573 760 465" stroke="#444b56" stroke-width="2" opacity=".45"/>
+  <g fill="#080b10">
+    <circle cx="281" cy="192" r="37"/>
+    <path d="m253 230-61 95 27 23 62-59 44 74 42-15-41-115z"/>
+    <path d="m205 330-50 115 22 24 82-111z"/>
+    <path d="m319 347 69 93 31-12-51-100z"/>
+    <path d="m315 240 101-42 13 27-90 71z"/>
+    <circle cx="425" cy="211" r="20"/>
+  </g>
+  <g fill="#d63b3b">
+    <circle cx="513" cy="220" r="36"/>
+    <path d="m485 255-60 77 33 34 62-54 43 86 46-18-46-123z"/>
+    <path d="m448 355-69 88 27 25 93-72z"/>
+    <path d="m552 381 60 96 38-14-46-101z"/>
+    <path d="m491 263-77-52-20 26 70 74z"/>
+    <circle cx="400" cy="220" r="19"/>
+  </g>
+  <path d="M66 70h135M66 86h88" stroke="#fff" stroke-width="5" opacity=".13"/>
+  <text x="66" y="542" fill="#fff" opacity=".55" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">DISCIPLINA EN MOVIMIENTO</text>
+</svg>
