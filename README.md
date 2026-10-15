@@ -70,6 +70,10 @@ docs/laravel-integration.md
 
 La navegación usa rutas con hash (`#/student/classes`, por ejemplo), lo que permite servir la aplicación como archivos estáticos. Las páginas llaman a `src/services/api.js` y no acceden directamente a `localStorage`.
 
+Para preparar una explicación del proyecto, seguí la [guía para la consulta](docs/guia-para-consulta.md): incluye el mapa de archivos, un recorrido de una reserva, las reglas implementadas y una demostración sugerida.
+
+Para leer el código módulo por módulo, consultá [cómo leer el JavaScript](docs/como-leer-javascript.md). Los archivos `.js` también tienen comentarios junto a las funciones y reglas principales.
+
 ## Limitaciones de la simulación
 
 - La autenticación y los roles son demostrativos, sin contraseñas ni seguridad de producción.
