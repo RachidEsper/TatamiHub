@@ -1,3 +1,7 @@
+/**
+ * Datos iniciales ficticios de Academia Norte. createSeed() genera un estado
+ * completo y nuevo cada vez; nadie debería modificar estas constantes directamente.
+ */
 import { relativeDate } from "../utils/date.js";
 
 export const ACADEMY = {
@@ -14,6 +18,8 @@ const studentNames = [
   "Emilia Rojas", "Facundo Molina", "Catalina Ortiz", "Nicolás Herrera", "Renata Vega",
 ];
 
+// Se invoca al iniciar o restablecer la demo; fechas relativas mantienen ejemplos futuros y pasados.
+/** Crea alumnos, catálogo, clases, reservas y asistencias iniciales relacionados por ID. */
 export function createSeed() {
   const students = studentNames.map((name, index) => ({
     id: `s${index + 1}`,
@@ -38,6 +44,7 @@ export function createSeed() {
   ];
 
   const sessions = [
+    // c1 y c2 permiten mostrar reserva y cupo completo; c9 y c10 ya terminaron.
     { id: "c1", disciplineId: "d1", instructorId: "i1", date: relativeDate(2), start: "18:00", end: "19:30", capacity: 8, status: "programada" },
     { id: "c2", disciplineId: "d2", instructorId: "i2", date: relativeDate(3), start: "19:00", end: "20:00", capacity: 3, status: "programada" },
     { id: "c3", disciplineId: "d3", instructorId: "i3", date: relativeDate(4), start: "18:00", end: "19:30", capacity: 10, status: "programada" },
@@ -58,6 +65,7 @@ export function createSeed() {
     ["c6", "s8"], ["c7", "s9"], ["c9", "s1"], ["c9", "s2"],
     ["c10", "s3"], ["c10", "s4"], ["c11", "s10"], ["c12", "s11"],
   ];
+  // Cada par vincula una clase con un alumno. Solo "confirmada" consume cupo.
   const bookings = bookingPairs.map(([sessionId, studentId], index) => ({
     id: `b${index + 1}`, sessionId, studentId, status: "confirmada", createdAt: new Date().toISOString(),
   }));
@@ -66,6 +74,7 @@ export function createSeed() {
     { id: "b20", sessionId: "c8", studentId: "s5", status: "cancelada", createdAt: new Date().toISOString(), cancelledAt: new Date().toISOString() },
   );
 
+  // La asistencia se relaciona con la reserva, no directamente con el alumno.
   const attendance = [
     { id: "a1", bookingId: "b13", status: "presente", savedAt: new Date().toISOString() },
     { id: "a2", bookingId: "b14", status: "ausente", savedAt: new Date().toISOString() },

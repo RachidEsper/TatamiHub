@@ -1,14 +1,23 @@
+/**
+ * Servicio de la demostración: concentra reglas de negocio y permisos simulados.
+ * Cada operación lee el estado, valida, modifica una copia y la guarda. Las
+ * pantallas llaman a estas funciones en vez de acceder directamente al almacenamiento.
+ */
 import { readState, writeState, resetState } from "./storage.js";
 import { canCancelUntil, endsAt, hasStarted, localISO, overlaps, startsAt } from "../utils/date.js";
 
 // UI modules use only this interface. A future Laravel adapter can implement
 // these operations with Fetch API while preserving the rendering layer.
 const fail = (message) => { throw new Error(message); };
+// Los IDs nuevos solo necesitan ser distintos dentro de esta demo local.
 const nextId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+// Todas las escrituras devuelven la misma forma de datos que usan las pantallas.
 const save = (state) => { writeState(state); return snapshot(); };
+// Estas comprobaciones de rol ilustran permisos; un servidor deberá repetirlas.
 const requireRole = (state, role) => {
   if (state.currentUser?.role !== role) fail("Esta acción requiere el perfil " + role + ".");
 };
+// Para reservar exigimos además que la cuenta del alumno siga activa.
 const requireActiveStudent = (state) => {
   requireRole(state, "student");
   const student = state.students.find((item) => item.id === state.currentUser.id);
@@ -18,12 +27,17 @@ const requireActiveStudent = (state) => {
 const required = (value, label) => {
   if (!String(value ?? "").trim()) fail(`Ingresá ${label}.`);
 };
+// Las operaciones sobre clases fallan con un mensaje claro si el ID no existe.
 const getSession = (state, id) => state.sessions.find((item) => item.id === id) || fail("Clase no encontrada.");
+// Solo las reservas confirmadas ocupan lugares; las canceladas quedan para historial.
 const confirmed = (state, sessionId) => state.bookings.filter((item) => item.sessionId === sessionId && item.status === "confirmada");
+// El estado finalizada depende del reloj; no hace falta modificar cada clase al terminar.
 const statusOf = (session) => session.status === "cancelada" ? "cancelada" : endsAt(session) <= new Date() ? "finalizada" : "programada";
 
+/** Devuelve el estado para lectura, con estado visible y cupos calculados por clase. */
 export function snapshot() {
   const state = readState();
+  // Finalizada y los cupos son datos derivados: no modificamos el historial almacenado.
   return {
     ...state,
     sessions: state.sessions.map((session) => ({
@@ -35,6 +49,7 @@ export function snapshot() {
   };
 }
 
+/** Selecciona una identidad fija para probar un perfil sin contraseña. */
 export function selectDemo(role) {
   const ids = { student: "s1", instructor: "i1", admin: "admin" };
   if (!ids[role]) fail("Perfil de demostración inválido.");
@@ -43,12 +58,14 @@ export function selectDemo(role) {
   return save(state);
 }
 
+/** Cierra únicamente la sesión simulada; no borra reservas ni otros datos. */
 export function signOut() {
   const state = readState();
   state.currentUser = null;
   return save(state);
 }
 
+/** Crea un alumno local y lo deja como usuario actual de la demo. */
 export function registerStudent({ name, email }) {
   required(name, "tu nombre");
   required(email, "tu correo");
@@ -61,13 +78,19 @@ export function registerStudent({ name, email }) {
   return save(state);
 }
 
+/**
+ * Crea una reserva confirmada si el alumno, la clase, el cupo y el horario lo permiten.
+ * Recibe el ID de una clase; lanza Error con un mensaje visible si una regla falla.
+ */
 export function bookClass(sessionId) {
+  // La disponibilidad visible es orientativa; comprobamos todas las reglas otra vez al guardar.
   const state = readState();
   const student = requireActiveStudent(state); // RN-01
   const session = getSession(state, sessionId);
   if (session.status === "cancelada" || hasStarted(session)) fail("La clase ya comenzó o fue cancelada."); // RN-06
   if (confirmed(state, sessionId).some((item) => item.studentId === student.id)) fail("Ya tenés una reserva activa para esta clase."); // RN-04
   if (confirmed(state, sessionId).length >= session.capacity) fail("La clase no tiene cupos disponibles."); // RN-02/03
+  // Revisamos otras reservas del mismo alumno; overlaps compara intervalos del mismo día.
   const conflict = state.bookings.some((booking) => {
     if (booking.studentId !== student.id || booking.status !== "confirmada") return false;
     const bookedSession = getSession(state, booking.sessionId);
@@ -78,6 +101,7 @@ export function bookClass(sessionId) {
   return save(state);
 }
 
+/** Cancela una reserva propia hasta dos horas antes; conserva el registro histórico. */
 export function cancelBooking(bookingId) {
   const state = readState();
   requireRole(state, "student");
@@ -87,11 +111,16 @@ export function cancelBooking(bookingId) {
   if (!booking || booking.status !== "confirmada") fail("No hay una reserva activa para cancelar.");
   const session = getSession(state, booking.sessionId);
   if (Date.now() > canCancelUntil(session)) fail("La reserva solo puede cancelarse hasta dos horas antes de la clase."); // RN-07
+  // No se elimina la reserva: el estado cancelado conserva el historial y deja de consumir cupo.
   booking.status = "cancelada"; // RN-08
   booking.cancelledAt = new Date().toISOString();
   return save(state);
 }
 
+/**
+ * Guarda estados de asistencia para una clase asignada al instructor actual.
+ * updates es un objeto { idDeReserva: "pendiente" | "presente" | "ausente" }.
+ */
 export function saveAttendance(sessionId, updates) {
   const state = readState();
   requireRole(state, "instructor");
@@ -109,6 +138,7 @@ export function saveAttendance(sessionId, updates) {
   return save(state);
 }
 
+/** Crea o edita una disciplina; input.id indica edición. */
 export function saveDiscipline(input) {
   const state = readState();
   requireRole(state, "admin");
@@ -122,6 +152,7 @@ export function saveDiscipline(input) {
   return save(state);
 }
 
+/** Activa o desactiva una disciplina sin borrar las clases históricas. */
 export function toggleDiscipline(id) {
   const state = readState();
   requireRole(state, "admin");
@@ -130,6 +161,7 @@ export function toggleDiscipline(id) {
   return save(state);
 }
 
+/** Crea o edita un instructor y evita correos duplicados en la demo. */
 export function saveInstructor(input) {
   const state = readState();
   requireRole(state, "admin");
@@ -145,6 +177,7 @@ export function saveInstructor(input) {
   return save(state);
 }
 
+/** Activa o desactiva un instructor sin borrar sus clases históricas. */
 export function toggleInstructor(id) {
   const state = readState();
   requireRole(state, "admin");
@@ -153,6 +186,7 @@ export function toggleInstructor(id) {
   return save(state);
 }
 
+/** Activa o desactiva un alumno; una cuenta inactiva no puede reservar. */
 export function toggleStudent(id) {
   const state = readState();
   requireRole(state, "admin");
@@ -161,6 +195,10 @@ export function toggleStudent(id) {
   return save(state);
 }
 
+/**
+ * Crea o edita una clase futura. Valida datos, capacidad y conflictos del
+ * instructor; al editar también protege las reservas existentes de los alumnos.
+ */
 export function saveClass(input) {
   const state = readState();
   requireRole(state, "admin"); // RN-14
@@ -177,6 +215,7 @@ export function saveClass(input) {
   if (existing && endsAt(existing) <= new Date()) fail("No se puede editar una clase finalizada.");
   if (existing && confirmed(state, existing.id).length > capacity) fail("La capacidad no puede ser menor que las reservas confirmadas.");
   if (existing) {
+    // Mover una clase tampoco puede superponer las reservas de los alumnos ya inscriptos.
     const bookedStudents = new Set(confirmed(state, existing.id).map((booking) => booking.studentId));
     const createsConflict = state.bookings.some((booking) => {
       if (booking.status !== "confirmada" || !bookedStudents.has(booking.studentId) || booking.sessionId === existing.id) return false;
@@ -192,6 +231,7 @@ export function saveClass(input) {
   return save(state);
 }
 
+/** Cancela una clase vigente y sus reservas confirmadas, conservando el historial. */
 export function cancelClass(id) {
   const state = readState();
   requireRole(state, "admin"); // RN-14
@@ -206,4 +246,5 @@ export function cancelClass(id) {
   return save(state);
 }
 
+/** Vuelve a generar todos los datos ficticios y cierra la sesión demo. */
 export const resetDemo = () => resetState();
