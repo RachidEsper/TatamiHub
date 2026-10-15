@@ -1,3 +1,8 @@
+/**
+ * Punto de entrada de la aplicación.
+ * Conecta las rutas y eventos del navegador con las pantallas (src/pages/) y
+ * las operaciones de la demo (src/services/api.js). No guarda datos por sí mismo.
+ */
 import * as api from "./services/api.js";
 import { ACADEMY } from "./services/mockData.js";
 import { appShell, disciplineOf, esc, sessionOf } from "./components/ui.js";
@@ -10,6 +15,7 @@ import { formatDate, formatTime } from "./utils/date.js";
 const app = document.getElementById("app");
 const modalRoot = document.getElementById("modal-root");
 const toastRegion = document.getElementById("toast-region");
+// Filtros temporales de la interfaz: se pierden al recargar, a diferencia de los datos de la demo.
 const ui = {
   publicDiscipline: "", publicDate: "", studentDiscipline: "", studentDate: "",
   studentSearch: "", bookingClass: "", bookingDate: "", bookingDiscipline: "",
@@ -18,19 +24,24 @@ let confirmHandler = null;
 let lastRoute = null;
 let focusBeforeModal = null;
 
+// Las rutas con hash funcionan con un servidor estático, sin configuración de rutas en backend.
 const route = () => (window.location.hash.slice(1) || "/").split("?")[0];
+// Navega a otra pantalla. Si ya estamos allí, fuerza un render para actualizar datos.
 const go = (path) => {
   if (route() === path) render();
   else window.location.hash = `#${path}`;
 };
 
+/** Lee el estado actual, elige la pantalla según el hash y reemplaza su HTML. */
 function render() {
+  // Cada render toma un snapshot nuevo para reflejar cambios de reservas, cupos y asistencia.
   const state = api.snapshot();
   const path = route();
   document.title = `${path === "/" ? ACADEMY.name : "TatamiHub"} · TatamiHub`;
   if (path === "/") app.innerHTML = landing(state, ui);
   else if (["/login", "/register", "/forgot"].includes(path)) app.innerHTML = authPage(path.slice(1));
   else {
+    // Ejemplo: /instructor/attendance/c9 → rol, página e identificador de clase.
     const [, role, page = "home", id] = path.split("/");
     if (!["student", "instructor", "admin"].includes(role) || state.currentUser?.role !== role) {
       go("/login");
@@ -57,6 +68,7 @@ function render() {
   }
 }
 
+/** Muestra un aviso temporal; textContent evita interpretar el mensaje como HTML. */
 function toast(message, kind = "success") {
   const element = document.createElement("div");
   element.className = `toast ${kind}`;
@@ -66,6 +78,7 @@ function toast(message, kind = "success") {
   window.setTimeout(() => element.remove(), 3800);
 }
 
+/** Cierra el diálogo y devuelve el foco al elemento desde el que se abrió. */
 function closeModal() {
   modalRoot.innerHTML = "";
   confirmHandler = null;
@@ -73,6 +86,7 @@ function closeModal() {
   focusBeforeModal = null;
 }
 
+/** Crea un diálogo accesible; body es HTML generado por nuestros componentes. */
 function modal(title, body) {
   focusBeforeModal = document.activeElement;
   modalRoot.innerHTML = `<div class="modal-backdrop" data-action="backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -81,6 +95,7 @@ function modal(title, body) {
   modalRoot.querySelector(".modal button, .modal input, .modal select")?.focus();
 }
 
+/** Guarda una función para ejecutarla solo si el usuario confirma la acción. */
 function confirm(title, detail, label, action, danger = false) {
   confirmHandler = action;
   modal(title, `<p>${esc(detail)}</p><div class="modal-actions">
@@ -88,6 +103,7 @@ function confirm(title, detail, label, action, danger = false) {
     <button class="btn ${danger ? "btn-danger" : "btn-primary"}" data-action="confirm-modal">${esc(label)}</button></div>`);
 }
 
+/** Ejecuta una operación del servicio, actualiza la vista y muestra éxito o error. */
 function perform(action, success, next) {
   try {
     action();
@@ -101,6 +117,8 @@ function perform(action, success, next) {
 }
 
 document.addEventListener("click", (event) => {
+  // Delegación de eventos: los botones se recrean al renderizar, pero este listener permanece.
+  // data-scroll mueve a secciones de la landing; data-action identifica operaciones.
   const scroll = event.target.closest("[data-scroll]");
   if (scroll) {
     event.preventDefault();
@@ -114,6 +132,7 @@ document.addEventListener("click", (event) => {
   if (!target) return;
   const { action, id, role } = target.dataset;
   const state = api.snapshot();
+  // Los modales y menús son estado visual. Las operaciones persistentes llaman a api.*.
   if (action === "backdrop" && event.target === target) closeModal();
   else if (action === "close-modal") closeModal();
   else if (action === "confirm-modal" && confirmHandler) {
@@ -184,9 +203,11 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("submit", (event) => {
+  // Un único listener recibe todos los formularios según su atributo data-form.
   const form = event.target.closest("form[data-form]");
   if (!form) return;
   event.preventDefault();
+  // FormData devuelve cadenas; api.js convierte y valida los valores necesarios.
   const data = Object.fromEntries(new FormData(form));
   const id = form.dataset.id;
   const button = form.querySelector('[type="submit"]');
@@ -213,6 +234,7 @@ document.addEventListener("submit", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  // Los selectores y fechas modifican solo filtros temporales, no el estado persistido.
   const name = event.target.name;
   const filters = {
     "public-discipline": "publicDiscipline", "public-date": "publicDate",
@@ -228,6 +250,7 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  // La búsqueda se renderiza en cada tecla; restauramos foco y posición del cursor.
   if (event.target.name !== "student-search") return;
   const position = event.target.selectionStart;
   ui.studentSearch = event.target.value;
@@ -238,6 +261,7 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  // Escape cierra el modal y Tab mantiene el foco dentro mientras está abierto.
   if (event.key === "Escape") closeModal();
   if (event.key === "Tab" && modalRoot.firstElementChild) {
     const focusables = [...modalRoot.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')];
@@ -249,5 +273,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("hashchange", render);
+// Si otra pestaña modifica localStorage, refrescamos la vista actual.
 window.addEventListener("storage", render);
 render();

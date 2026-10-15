@@ -1,8 +1,14 @@
+/**
+ * Pantallas sin sesión. Reciben datos listos para leer y producen HTML;
+ * los clics y formularios resultantes se procesan en main.js.
+ */
 import { ACADEMY } from "../services/mockData.js";
 import { brand, disciplineOf, esc, field, initials, instructorOf } from "../components/ui.js";
 import { formatDate } from "../utils/date.js";
 
+/** Landing: catálogo activo y hasta cinco clases próximas según los filtros ui. */
 export function landing(state, ui) {
+  // Los filtros no alteran datos: solo deciden qué clases se muestran.
   const next = state.sessions.filter((item) => item.status === "programada")
     .filter((item) => !ui.publicDiscipline || item.disciplineId === ui.publicDiscipline)
     .filter((item) => !ui.publicDate || item.date === ui.publicDate)
@@ -83,6 +89,7 @@ export function landing(state, ui) {
   `;
 }
 
+/** Ingreso, registro o recuperación demo; kind define cuál de las tres mostrar. */
 export function authPage(kind) {
   const labels = { login: ["Accedé a tu espacio", "Elegí un perfil de demostración para probar la plataforma."], register: ["Creá tu cuenta demo", "Registrate como alumno para explorar clases y reservas."], forgot: ["Recuperar acceso", "Esta demostración no gestiona contraseñas ni envía correos."] };
   const [title, subtitle] = labels[kind] || labels.login;

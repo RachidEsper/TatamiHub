@@ -1,11 +1,19 @@
+/**
+ * Pantallas del instructor. Las listas muestran solo clases del instructor actual;
+ * api.saveAttendance() repite esa validación cuando se intenta guardar.
+ */
 import { badge, confirmedFor, disciplineOf, empty, esc, instructorOf, pageHeading, sessionCard, sessionOf, stat, studentOf } from "../components/ui.js";
 import { formatDate, formatTime, hasStarted, localISO } from "../utils/date.js";
 
+// Clases asignadas al instructor actual, ordenadas cronológicamente.
 const mine = (state) => state.sessions.filter((item) => item.instructorId === state.currentUser.id)
   .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+// La asistencia se habilita al comenzar una clase no cancelada.
 const canRecord = (session) => session.status !== "cancelada" && hasStarted(session);
+// Si todavía no hay registro guardado, se muestra pendiente.
 const attendanceStatus = (state, bookingId) => state.attendance.find((item) => item.bookingId === bookingId)?.status || "pendiente";
 
+/** Resumen de clases propias, alumnos inscriptos y acceso rápido a asistencia. */
 export function instructorHome(state) {
   const sessions = mine(state);
   const upcoming = sessions.filter((item) => item.status === "programada");
@@ -25,6 +33,7 @@ export function instructorHome(state) {
   `;
 }
 
+/** Lista todas las clases asignadas y enlaza al detalle de cada una. */
 export function instructorClasses(state) {
   const sessions = mine(state);
   return `${pageHeading("TU AGENDA", "Mis clases", "Consultá las sesiones asignadas y abrí el registro de asistencia.")}
@@ -34,6 +43,7 @@ export function instructorClasses(state) {
   `;
 }
 
+/** Detalle de una clase asignada, con cupos y alumnos con reserva confirmada. */
 export function instructorDetail(state, id) {
   const session = sessionOf(state, id);
   if (!session || session.instructorId !== state.currentUser.id) return empty("Clase no disponible", "Solo podés consultar clases asignadas a tu perfil.");
@@ -56,6 +66,7 @@ export function instructorDetail(state, id) {
   `;
 }
 
+/** Formulario de asistencia; cada select se identifica por el ID de la reserva. */
 export function attendancePage(state, id) {
   const session = sessionOf(state, id);
   if (!session || session.instructorId !== state.currentUser.id) return empty("Clase no disponible", "Solo podés consultar clases asignadas a tu perfil.");
@@ -79,6 +90,7 @@ export function attendancePage(state, id) {
   `;
 }
 
+/** Historial de clases terminadas con totales de presentes y ausentes. */
 export function instructorHistory(state) {
   const sessions = mine(state).filter((item) => item.status === "finalizada").reverse();
   return `${pageHeading("HISTORIAL", "Clases anteriores", "Consultá los registros de asistencia guardados.")}

@@ -1,11 +1,19 @@
+/**
+ * Pantallas del alumno. state viene de api.snapshot() y contiene cupos calculados;
+ * ui guarda filtros temporales de búsqueda. Ninguna función escribe datos.
+ */
 import { badge, empty, esc, pageHeading, sessionCard, sessionOf, stat, studentOf, disciplineOf, instructorOf } from "../components/ui.js";
 import { canCancelUntil, formatDate, formatTime, hasStarted } from "../utils/date.js";
 
+// Estas funciones limitan la información al alumno que figura en currentUser.
 const currentStudent = (state) => studentOf(state, state.currentUser.id);
 const myBookings = (state) => state.bookings.filter((item) => item.studentId === state.currentUser.id);
+// Copiamos la lista antes de ordenarla para no modificar el snapshot recibido.
 const sortedSessions = (sessions) => [...sessions].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+// Una reserva confirmada de una clase terminada se presenta como finalizada.
 const bookingStatus = (session, booking) => booking.status === "cancelada" ? "cancelada" : session.status === "cancelada" ? "cancelada" : session.status === "finalizada" ? "finalizada" : "confirmada";
 
+/** Tarjeta de una reserva propia y botón de cancelar cuando todavía hay plazo. */
 function bookingCard(state, booking) {
   const session = sessionOf(state, booking.sessionId);
   if (!session) return "";
@@ -21,6 +29,7 @@ function bookingCard(state, booking) {
   </article>`;
 }
 
+/** Resumen del alumno: próxima clase, reservas activas e historial reciente. */
 export function studentHome(state) {
   const student = currentStudent(state);
   const active = myBookings(state).filter((item) => item.status === "confirmada" && sessionOf(state, item.sessionId)?.status === "programada");
@@ -42,6 +51,7 @@ export function studentHome(state) {
   `;
 }
 
+/** Lista clases futuras filtradas y elige qué acción mostrar en cada tarjeta. */
 export function studentClasses(state, ui) {
   const disciplines = state.disciplines.filter((item) => item.active);
   const sessions = sortedSessions(state.sessions.filter((item) => item.status === "programada")
@@ -66,6 +76,7 @@ export function studentClasses(state, ui) {
   `;
 }
 
+/** Separa las reservas propias en próximas, finalizadas y canceladas. */
 export function studentBookings(state) {
   const all = myBookings(state).map((booking) => ({ booking, session: sessionOf(state, booking.sessionId) }))
     .filter((item) => item.session);
@@ -86,6 +97,7 @@ export function studentBookings(state) {
     </div>`;
 }
 
+/** Muestra los datos básicos del alumno actual, sin edición en esta etapa. */
 export function studentProfile(state) {
   const student = currentStudent(state);
   return `${pageHeading("TU CUENTA", "Mi perfil", "Datos básicos del perfil de demostración.")}

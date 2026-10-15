@@ -1,13 +1,20 @@
+/**
+ * Pantallas del administrador. Construyen listados y formularios a partir del
+ * snapshot; main.js envía cada acción a api.js, donde se comprueba el rol.
+ */
 import { badge, confirmedFor, disciplineOf, empty, esc, field, initials, instructorOf, pageHeading, sessionOf, stat, studentOf } from "../components/ui.js";
 import { formatDate, formatTime, hasStarted, localISO } from "../utils/date.js";
 
 const active = (item) => item.active ? badge("active") : badge("inactive");
+// Orden descendente para consultar primero las clases más recientes.
 const sortedSessions = (state) => [...state.sessions].sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
 
+/** Resumen: alumnos activos, clases próximas, reservas y porcentaje de ocupación. */
 export function adminHome(state) {
   const upcoming = state.sessions.filter((item) => item.status === "programada");
   const confirmed = state.bookings.filter((item) => item.status === "confirmada" && upcoming.some((session) => session.id === item.sessionId));
   const capacity = upcoming.reduce((sum, item) => sum + item.capacity, 0);
+  // Se evita dividir por cero cuando no hay clases futuras.
   const occupancy = capacity ? Math.round(confirmed.length / capacity * 100) : 0;
   const next = [...upcoming].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 5);
   return `${pageHeading("VISTA GENERAL", "Resumen de la academia", "Indicadores calculados a partir de los datos de la demostración.",
@@ -27,6 +34,7 @@ export function adminHome(state) {
   `;
 }
 
+/** Catálogo de disciplinas con acciones de editar y activar/desactivar. */
 export function adminDisciplines(state) {
   return `${pageHeading("CONFIGURACIÓN", "Disciplinas", "Organizá las disciplinas que ofrece la academia.",
     '<button class="btn btn-primary" data-action="discipline-form">+ Nueva disciplina</button>')}
@@ -38,6 +46,7 @@ export function adminDisciplines(state) {
     </article>`).join("")}</div>`;
 }
 
+/** Equipo de instructores con acciones de edición y estado. */
 export function adminInstructors(state) {
   return `${pageHeading("EQUIPO", "Instructores", "Mantené actualizado el equipo docente.",
     '<button class="btn btn-primary" data-action="instructor-form">+ Nuevo instructor</button>')}
@@ -50,6 +59,7 @@ export function adminInstructors(state) {
     </article>`).join("")}</div>`;
 }
 
+/** Busca alumnos por nombre y permite cambiar su estado activo. */
 export function adminStudents(state, ui) {
   const query = ui.studentSearch.toLocaleLowerCase("es").trim();
   const students = state.students.filter((item) => item.name.toLocaleLowerCase("es").includes(query));
@@ -64,6 +74,7 @@ export function adminStudents(state, ui) {
   `;
 }
 
+/** Lista clases, cupos y estado; solo ofrece edición antes de que comiencen. */
 export function adminClasses(state) {
   const sessions = sortedSessions(state);
   return `${pageHeading("PROGRAMACIÓN", "Clases", "Cada clase es una sesión concreta con fecha, horario y capacidad.",
@@ -80,6 +91,7 @@ export function adminClasses(state) {
   `;
 }
 
+/** Lista reservas filtrables por clase, fecha y disciplina. */
 export function adminBookings(state, ui) {
   const classes = [...state.sessions].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const rows = state.bookings.filter((booking) => {
@@ -110,6 +122,7 @@ export function adminBookings(state, ui) {
   `;
 }
 
+/** Formulario de disciplina; id presente significa edición. */
 export function disciplineForm(state, id) {
   const item = state.disciplines.find((entry) => entry.id === id);
   return `<form class="stack" data-form="discipline" data-id="${esc(id || "")}">
@@ -120,6 +133,7 @@ export function disciplineForm(state, id) {
   </form>`;
 }
 
+/** Formulario de instructor; id presente significa edición. */
 export function instructorForm(state, id) {
   const item = state.instructors.find((entry) => entry.id === id);
   return `<form class="stack" data-form="instructor" data-id="${esc(id || "")}">
@@ -131,6 +145,10 @@ export function instructorForm(state, id) {
   </form>`;
 }
 
+/**
+ * Formulario de clase. Ofrece recursos activos, pero conserva la opción actual
+ * al editar; api.saveClass() decide si los datos finales son válidos.
+ */
 export function classForm(state, id) {
   const item = state.sessions.find((entry) => entry.id === id);
   const disciplines = state.disciplines.filter((entry) => entry.active || entry.id === item?.disciplineId);
