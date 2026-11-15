@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,5 +29,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Nombres de días y meses en español en las vistas (translatedFormat).
         Carbon::setLocale('es');
+
+        // Cantidad de mensajes de contacto sin leer para el menú del administrador.
+        View::composer('layouts.app', function ($view): void {
+            $view->with('unreadMessages', auth()->user()?->isAdmin()
+                ? ContactMessage::query()->unread()->count()
+                : 0);
+        });
     }
 }

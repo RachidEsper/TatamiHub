@@ -3,12 +3,15 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ClassSessionController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Landing pública: es lo primero que se ve al entrar al sitio.
 Route::get('/', LandingController::class)->name('home');
+Route::post('/contacto', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 // Ingreso y salida (autenticación manual con sesiones de Laravel).
 Route::middleware('guest')->group(function () {
@@ -29,5 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::resource('usuarios', UserController::class)
         ->parameters(['usuarios' => 'user'])
         ->names('users')
+        ->middleware('can:admin');
+
+    // Mensajes del formulario de contacto: solo administradores.
+    Route::resource('mensajes', ContactMessageController::class)
+        ->only(['index', 'show', 'destroy'])
+        ->parameters(['mensajes' => 'message'])
+        ->names('messages')
         ->middleware('can:admin');
 });

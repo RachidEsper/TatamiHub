@@ -22,6 +22,7 @@
     <title>TatamiHub · Academia Norte</title>
     <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/tatamihub.css') }}">
+    <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -165,12 +166,41 @@
                     <span class="eyebrow">Hablemos</span>
                     <h2>Tu camino empieza con una conversación.</h2>
                     <p>Conocé Academia Norte y elegí la clase que mejor va con vos.</p>
+                    <div class="contact-facts">
+                        <div><strong>Visitanos</strong><span>Pasaje del Tatami 123, Buenos Aires</span></div>
+                        <div><strong>Escribinos</strong><span>hola@academianorte.example</span></div>
+                        <div><strong>Llamanos</strong><span>+54 11 5555-0142</span></div>
+                    </div>
                 </div>
-                <div class="contact-facts">
-                    <div><strong>Visitanos</strong><span>Pasaje del Tatami 123, Buenos Aires</span></div>
-                    <div><strong>Escribinos</strong><span>hola@academianorte.example</span></div>
-                    <div><strong>Llamanos</strong><span>+54 11 5555-0142</span></div>
-                </div>
+
+                <form method="POST" action="{{ route('contact.store') }}" class="card card-body stack" novalidate>
+                    @csrf
+                    <h3>Dejanos tu mensaje</h3>
+
+                    @if (session('contact_status'))
+                        <div class="alert alert-success" role="status">{{ session('contact_status') }}</div>
+                    @endif
+
+                    <div class="field">
+                        <label for="contact-name">Nombre</label>
+                        <input id="contact-name" name="name" class="input" value="{{ old('name') }}"
+                               placeholder="Tu nombre" maxlength="120" autocomplete="name" required>
+                        @error('name', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="field">
+                        <label for="contact-email">Correo</label>
+                        <input id="contact-email" name="email" type="email" class="input" value="{{ old('email') }}"
+                               placeholder="nombre@correo.com" maxlength="255" autocomplete="email" required>
+                        @error('email', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="field">
+                        <label for="contact-message">Mensaje</label>
+                        <textarea id="contact-message" name="message" class="textarea" rows="5"
+                                  placeholder="¿En qué te podemos ayudar?" maxlength="2000" required>{{ old('message') }}</textarea>
+                        @error('message', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+                    <button type="submit" class="btn btn-dark">Enviar mensaje</button>
+                </form>
             </div>
         </section>
     </main>

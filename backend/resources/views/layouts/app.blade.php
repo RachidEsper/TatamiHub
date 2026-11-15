@@ -21,6 +21,12 @@
                     <a href="{{ route('bookings.index') }}" @class(['active' => request()->routeIs('bookings.*')])>Mis reservas</a>
                     @can('admin')
                         <a href="{{ route('users.index') }}" @class(['active' => request()->routeIs('users.*')])>Usuarios</a>
+                        <a href="{{ route('messages.index') }}" @class(['active' => request()->routeIs('messages.*')])>
+                            Mensajes
+                            @if ($unreadMessages > 0)
+                                <span class="nav-count" aria-label="{{ $unreadMessages }} sin leer">{{ $unreadMessages }}</span>
+                            @endif
+                        </a>
                     @endcan
                 </nav>
                 <div class="user-menu">
