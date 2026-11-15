@@ -3,10 +3,12 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ClassSessionController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/clases');
+// Landing pública: es lo primero que se ve al entrar al sitio.
+Route::get('/', LandingController::class)->name('home');
 
 // Ingreso y salida (autenticación manual con sesiones de Laravel).
 Route::middleware('guest')->group(function () {

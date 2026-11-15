@@ -5,9 +5,9 @@
 @section('content')
     <div class="auth-card card">
         <div class="card-body stack">
-            <div class="brand brand-center">
+            <a class="brand brand-center" href="{{ route('home') }}">
                 <img src="{{ asset('img/logo.svg') }}" alt=""> TatamiHub
-            </div>
+            </a>
             <div>
                 <p class="eyebrow">Academia Norte</p>
                 <h1 class="page-title">Ingresá a tu cuenta</h1>
@@ -34,5 +34,8 @@
                 <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
             </form>
         </div>
+    </div>
+    <div class="auth-wrap">
+        <a class="text-link auth-back" href="{{ route('home') }}">← Volver al inicio</a>
     </div>
 @endsection

@@ -13,7 +13,7 @@
     @auth
         <header class="topbar">
             <div class="container topbar-inner">
-                <a class="brand" href="{{ route('classes.index') }}">
+                <a class="brand" href="{{ route('home') }}">
                     <img src="{{ asset('img/logo.svg') }}" alt=""> TatamiHub
                 </a>
                 <nav class="nav" aria-label="Principal">

@@ -43,11 +43,18 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_user_can_log_out(): void
+    public function test_logged_in_user_visiting_login_goes_to_classes(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/login')
+            ->assertRedirect('/clases');
+    }
+
+    public function test_user_can_log_out_and_returns_to_landing(): void
     {
         $this->actingAs(User::factory()->create())
             ->post('/logout')
-            ->assertRedirect('/login');
+            ->assertRedirect('/');
 
         $this->assertGuest();
     }
