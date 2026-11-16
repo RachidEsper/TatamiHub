@@ -12,7 +12,7 @@
         <a href="{{ route('users.create') }}" class="btn btn-primary">Nuevo usuario</a>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Usuarios" tabindex="0">
         <table>
             <thead>
                 <tr>
@@ -31,13 +31,13 @@
                         <td><span class="badge {{ $user->isAdmin() ? 'red' : 'blue' }}">{{ $user->roleLabel() }}</span></td>
                         <td>{{ $user->bookings_count }}</td>
                         <td class="actions">
-                            <a href="{{ route('users.edit', $user) }}" class="btn btn-outline btn-small">Editar</a>
+                            <a href="{{ route('users.edit', $user) }}" class="btn btn-outline btn-small">Editar<span class="sr-only"> a {{ $user->name }}</span></a>
                             @unless ($user->is(auth()->user()))
                                 <form method="POST" action="{{ route('users.destroy', $user) }}"
                                       data-confirm="¿Eliminar a {{ $user->name }}? También se eliminarán sus reservas.">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-small">Eliminar</button>
+                                    <button type="submit" class="btn btn-danger btn-small">Eliminar<span class="sr-only"> a {{ $user->name }}</span></button>
                                 </form>
                             @endunless
                         </td>

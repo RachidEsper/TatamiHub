@@ -16,7 +16,7 @@
             <p>Todavía no llegó ningún mensaje.</p>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" aria-label="Mensajes de contacto" tabindex="0">
             <table>
                 <thead>
                     <tr>
@@ -45,12 +45,12 @@
                             <td class="excerpt">{{ \Illuminate\Support\Str::limit($message->message, 60) }}</td>
                             <td>{{ $message->created_at->format('d/m/Y H:i') }}</td>
                             <td class="actions">
-                                <a href="{{ route('messages.show', $message) }}" class="btn btn-outline btn-small">Ver</a>
+                                <a href="{{ route('messages.show', $message) }}" class="btn btn-outline btn-small">Ver<span class="sr-only"> mensaje de {{ $message->name }}</span></a>
                                 <form method="POST" action="{{ route('messages.destroy', $message) }}"
                                       data-confirm="¿Eliminar el mensaje de {{ $message->name }}?">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-small">Eliminar</button>
+                                    <button type="submit" class="btn btn-danger btn-small">Eliminar<span class="sr-only"> mensaje de {{ $message->name }}</span></button>
                                 </form>
                             </td>
                         </tr>

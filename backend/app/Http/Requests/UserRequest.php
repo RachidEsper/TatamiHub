@@ -35,6 +35,16 @@ abstract class UserRequest extends FormRequest
         ];
     }
 
+    /**
+     * Contraseña: mínimo 8 caracteres, con al menos una letra y un número.
+     *
+     * @return array<int, string>
+     */
+    protected function passwordRules(): array
+    {
+        return ['string', 'min:8', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'confirmed'];
+    }
+
     /** @return array<string, string> */
     public function messages(): array
     {
@@ -46,6 +56,7 @@ abstract class UserRequest extends FormRequest
             'email.unique' => 'Ya existe un usuario con ese correo.',
             'role.in' => 'Seleccioná un rol válido.',
             'password.min' => 'La contraseña debe tener al menos :min caracteres.',
+            'password.regex' => 'La contraseña debe incluir al menos una letra y un número.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
         ];
     }

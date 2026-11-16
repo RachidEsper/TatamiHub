@@ -28,7 +28,9 @@
             </div>
         </div>
 
-        <div class="table-wrap">
+        <p id="filter-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <div class="table-wrap" role="region" aria-label="Clases disponibles" tabindex="0">
             <table id="classes-table">
                 <thead>
                     <tr>
@@ -45,6 +47,8 @@
                         @php
                             $available = $class->availableSpots();
                             $bookingId = $myBookings[$class->id] ?? null;
+                            // Contexto para lectores de pantalla en los botones de la fila.
+                            $context = $class->discipline.', '.$class->starts_at->translatedFormat('l d/m').' a las '.$class->starts_at->format('H:i');
                         @endphp
                         <tr data-discipline="{{ $class->discipline }}">
                             <td><strong>{{ $class->discipline }}</strong></td>
@@ -64,17 +68,17 @@
                                               data-confirm="¿Cancelar tu reserva de {{ $class->discipline }}?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-small">Cancelar</button>
+                                            <button type="submit" class="btn btn-danger btn-small">Cancelar<span class="sr-only"> reserva de {{ $context }}</span></button>
                                         </form>
                                     @endif
                                 @elseif ($class->hasStarted())
                                     <span class="badge">En curso</span>
                                 @elseif ($available === 0)
-                                    <button type="button" class="btn btn-outline btn-small" disabled>Completa</button>
+                                    <button type="button" class="btn btn-outline btn-small" disabled>Completa<span class="sr-only">: {{ $context }}</span></button>
                                 @else
                                     <form method="POST" action="{{ route('bookings.store', $class) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-primary btn-small">Reservar</button>
+                                        <button type="submit" class="btn btn-primary btn-small">Reservar<span class="sr-only"> {{ $context }}</span></button>
                                     </form>
                                 @endif
                             </td>

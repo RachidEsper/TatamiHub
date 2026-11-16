@@ -18,7 +18,7 @@
             <a href="{{ route('classes.index') }}" class="btn btn-primary">Reservar una clase</a>
         </div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" aria-label="Mis reservas" tabindex="0">
             <table>
                 <thead>
                     <tr>
@@ -43,7 +43,7 @@
                                           data-confirm="¿Cancelar tu reserva de {{ $class->discipline }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-small">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger btn-small">Cancelar<span class="sr-only"> reserva de {{ $class->discipline }}, {{ $class->starts_at->translatedFormat('l d/m') }} a las {{ $class->starts_at->format('H:i') }}</span></button>
                                     </form>
                                 @elseif ($class->ends_at->isPast())
                                     <span class="badge">Finalizada</span>

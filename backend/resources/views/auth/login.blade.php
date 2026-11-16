@@ -19,14 +19,16 @@
                 <div class="field">
                     <label for="email">Correo</label>
                     <input id="email" name="email" type="email" class="input" value="{{ old('email') }}"
-                           autocomplete="email" required autofocus>
-                    @error('email') <span class="field-error">{{ $message }}</span> @enderror
+                           autocomplete="email" required autofocus
+                           @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                    @error('email') <span class="field-error" id="email-error">{{ $message }}</span> @enderror
                 </div>
                 <div class="field">
                     <label for="password">Contraseña</label>
                     <input id="password" name="password" type="password" class="input"
-                           autocomplete="current-password" required>
-                    @error('password') <span class="field-error">{{ $message }}</span> @enderror
+                           autocomplete="current-password" required
+                           @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    @error('password') <span class="field-error" id="password-error">{{ $message }}</span> @enderror
                 </div>
                 <label class="checkbox">
                     <input type="checkbox" name="remember" value="1"> Recordarme

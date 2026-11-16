@@ -10,7 +10,7 @@ class StoreUserRequest extends UserRequest
         return [
             ...$this->commonRules(),
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', ...$this->passwordRules()],
         ];
     }
 }

@@ -18,11 +18,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Filtra la tabla de clases por disciplina sin recargar la página.
+  // 3. Filtra la tabla de clases por disciplina sin recargar la página
+  //    y anuncia el resultado a los lectores de pantalla (región role="status").
   const filter = document.querySelector("[data-filter-target]");
   if (filter) {
     const table = document.querySelector(filter.dataset.filterTarget);
     const emptyMessage = table.parentElement.querySelector(".filter-empty");
+    const status = document.getElementById("filter-status");
     const rows = table.querySelectorAll("tbody tr[data-discipline]");
 
     filter.addEventListener("change", () => {
@@ -33,6 +35,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (show) visible += 1;
       });
       emptyMessage?.classList.toggle("hide", visible > 0);
+      if (status) {
+        status.textContent = visible === 0
+          ? "No hay clases de esa disciplina."
+          : `Mostrando ${visible} ${visible === 1 ? "clase" : "clases"}.`;
+      }
     });
   }
+
+  // 4. Si el servidor devolvió errores de validación, lleva el foco al primer campo con error.
+  document.querySelector("[aria-invalid='true']")?.focus();
 });

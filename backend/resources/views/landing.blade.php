@@ -25,6 +25,7 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
     <header class="site-header">
         <div class="container">
             <a class="brand" href="{{ route('home') }}">
@@ -44,7 +45,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
         <section class="hero">
             <div class="container hero-inner">
                 <div>
@@ -128,7 +129,9 @@
                                     </span>
                                 </div>
                                 <div class="hide-tablet"><small>Capacidad: {{ $class->capacity }}</small></div>
-                                <a class="btn btn-outline btn-small" href="{{ route('classes.index') }}">Reservar</a>
+                                <a class="btn btn-outline btn-small" href="{{ route('classes.index') }}">
+                                    Reservar<span class="sr-only"> {{ $class->discipline }}, {{ $class->starts_at->translatedFormat('l d/m') }} a las {{ $class->starts_at->format('H:i') }}</span>
+                                </a>
                             </div>
                         @endforeach
                     </div>
@@ -185,37 +188,42 @@
                         <div class="field">
                             <label for="contact-name">Nombre</label>
                             <input id="contact-name" name="name" class="input" value="{{ old('name') }}"
-                                   placeholder="Tu nombre" maxlength="120" autocomplete="name" required>
-                            @error('name', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                                   placeholder="Tu nombre" maxlength="120" autocomplete="name" required
+                               @error('name', 'contact') aria-invalid="true" aria-describedby="contact-name-error" @enderror>
+                            @error('name', 'contact') <span class="field-error" id="contact-name-error">{{ $message }}</span> @enderror
                         </div>
                         <div class="field">
                             <label for="contact-email">Correo</label>
                             <input id="contact-email" name="email" type="email" class="input" value="{{ old('email') }}"
-                                   placeholder="nombre@correo.com" maxlength="255" autocomplete="email" required>
-                            @error('email', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                                   placeholder="nombre@correo.com" maxlength="255" autocomplete="email" required
+                                   @error('email', 'contact') aria-invalid="true" aria-describedby="contact-email-error" @enderror>
+                            @error('email', 'contact') <span class="field-error" id="contact-email-error">{{ $message }}</span> @enderror
                         </div>
                         <div class="field">
                             <label for="contact-phone">Teléfono <span class="optional">(opcional)</span></label>
                             <input id="contact-phone" name="phone" type="tel" class="input" value="{{ old('phone') }}"
-                                   placeholder="+54 11 5555-0000" maxlength="30" autocomplete="tel">
-                            @error('phone', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                                   placeholder="+54 11 5555-0000" maxlength="30" autocomplete="tel"
+                                   @error('phone', 'contact') aria-invalid="true" aria-describedby="contact-phone-error" @enderror>
+                            @error('phone', 'contact') <span class="field-error" id="contact-phone-error">{{ $message }}</span> @enderror
                         </div>
                         <div class="field">
                             <label for="contact-reason">Motivo</label>
-                            <select id="contact-reason" name="reason" class="select" required>
+                            <select id="contact-reason" name="reason" class="select" required
+                                    @error('reason', 'contact') aria-invalid="true" aria-describedby="contact-reason-error" @enderror>
                                 <option value="" disabled @selected(! old('reason'))>Seleccioná un motivo</option>
                                 @foreach (\App\Models\ContactMessage::REASONS as $value => $label)
                                     <option value="{{ $value }}" @selected(old('reason') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            @error('reason', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                            @error('reason', 'contact') <span class="field-error" id="contact-reason-error">{{ $message }}</span> @enderror
                         </div>
                     </div>
                     <div class="field">
                         <label for="contact-message">Mensaje</label>
                         <textarea id="contact-message" name="message" class="textarea" rows="5"
-                                  placeholder="¿En qué te podemos ayudar?" maxlength="2000" required>{{ old('message') }}</textarea>
-                        @error('message', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                                  placeholder="¿En qué te podemos ayudar?" maxlength="2000" required
+                                  @error('message', 'contact') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ old('message') }}</textarea>
+                        @error('message', 'contact') <span class="field-error" id="contact-message-error">{{ $message }}</span> @enderror
                     </div>
                     <button type="submit" class="btn btn-dark">Enviar mensaje</button>
                 </form>

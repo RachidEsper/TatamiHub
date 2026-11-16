@@ -10,24 +10,34 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
     @auth
+        @php
+            // Secciones del menú: [ruta, patrón de ruta activa, texto, solo admin].
+            $navItems = [
+                ['classes.index', 'classes.*', 'Clases', false],
+                ['bookings.index', 'bookings.*', 'Mis reservas', false],
+                ['users.index', 'users.*', 'Usuarios', true],
+                ['messages.index', 'messages.*', 'Mensajes', true],
+            ];
+        @endphp
         <header class="topbar">
             <div class="container topbar-inner">
                 <a class="brand" href="{{ route('home') }}">
                     <img src="{{ asset('img/logo.svg') }}" alt=""> TatamiHub
                 </a>
                 <nav class="nav" aria-label="Principal">
-                    <a href="{{ route('classes.index') }}" @class(['active' => request()->routeIs('classes.*')])>Clases</a>
-                    <a href="{{ route('bookings.index') }}" @class(['active' => request()->routeIs('bookings.*')])>Mis reservas</a>
-                    @can('admin')
-                        <a href="{{ route('users.index') }}" @class(['active' => request()->routeIs('users.*')])>Usuarios</a>
-                        <a href="{{ route('messages.index') }}" @class(['active' => request()->routeIs('messages.*')])>
-                            Mensajes
-                            @if ($unreadMessages > 0)
-                                <span class="nav-count" aria-label="{{ $unreadMessages }} sin leer">{{ $unreadMessages }}</span>
+                    @foreach ($navItems as [$route, $pattern, $label, $adminOnly])
+                        @continue($adminOnly && ! auth()->user()->can('admin'))
+                        @php($active = request()->routeIs($pattern))
+                        <a href="{{ route($route) }}" @class(['active' => $active]) @if ($active) aria-current="page" @endif>
+                            {{ $label }}
+                            @if ($route === 'messages.index' && $unreadMessages > 0)
+                                <span class="nav-count" aria-hidden="true">{{ $unreadMessages }}</span>
+                                <span class="sr-only">({{ $unreadMessages }} sin leer)</span>
                             @endif
                         </a>
-                    @endcan
+                    @endforeach
                 </nav>
                 <div class="user-menu">
                     <span class="user-name">{{ auth()->user()->name }}</span>
@@ -41,7 +51,7 @@
         </header>
     @endauth
 
-    <main class="container page">
+    <main id="main" class="container page" tabindex="-1">
         @if (session('status'))
             <div class="alert alert-success" role="status">{{ session('status') }}</div>
         @endif

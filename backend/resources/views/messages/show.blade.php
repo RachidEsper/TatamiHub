@@ -10,7 +10,7 @@
         </div>
         <div class="row">
             <a href="{{ route('messages.index') }}" class="btn btn-outline">Volver</a>
-            <a href="mailto:{{ $message->email }}?subject={{ rawurlencode('Respuesta de Academia Norte: '.$message->reasonLabel()) }}" class="btn btn-dark">Responder por correo</a>
+            <a href="mailto:{{ rawurlencode($message->email) }}?subject={{ rawurlencode('Respuesta de Academia Norte: '.$message->reasonLabel()) }}" class="btn btn-dark">Responder por correo</a>
             <form method="POST" action="{{ route('messages.destroy', $message) }}"
                   data-confirm="¿Eliminar el mensaje de {{ $message->name }}?">
                 @csrf

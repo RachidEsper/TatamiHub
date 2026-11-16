@@ -35,7 +35,7 @@
     @if ($bookings->isEmpty())
         <div class="empty"><p>Este usuario no tiene reservas.</p></div>
     @else
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" aria-label="Reservas de {{ $user->name }}" tabindex="0">
             <table>
                 <thead>
                     <tr>
