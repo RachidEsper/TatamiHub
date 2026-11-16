@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+  <rect width="560" height="300" fill="#294339"/>
+  <circle cx="440" cy="58" r="150" fill="#fff" opacity=".045"/>
+  <path d="M195 63h170l76 74-33 107H152l-33-107z" fill="none" stroke="#9cb7aa" stroke-width="7" opacity=".7"/>
+  <path d="M195 63 152 244M365 63l43 181M119 137h322" stroke="#9cb7aa" stroke-width="4" opacity=".4"/>
+  <path d="m238 115-19 66 37 18 33-49-14-40z" fill="#d6ddd8"/>
+  <path d="m321 112 19 68-37 20-35-45 13-43z" fill="#c84043"/>
+  <path d="m239 180-37 45 19 22 47-41m53-26 37 45-19 22-49-41" stroke="#171c1a" stroke-width="26" fill="none"/>
+  <text x="26" y="273" fill="#fff" opacity=".55" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">MMA</text>
+</svg>

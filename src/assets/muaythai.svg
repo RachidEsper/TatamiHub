@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+  <rect width="560" height="300" fill="#443541"/>
+  <circle cx="440" cy="58" r="150" fill="#fff" opacity=".045"/>
+  <path d="M83 226h394M83 209h394M83 192h394" stroke="#c5adb9" stroke-width="5" opacity=".45"/>
+  <circle cx="268" cy="75" r="29" fill="#e8c1aa"/>
+  <path d="m238 111-34 80 46 20 35-54 38 48 41-22-54-72z" fill="#d4494d"/>
+  <path d="m212 179-45 38 20 23 68-39M327 180l55-40 19 22-54 63" fill="#e8c1aa"/>
+  <path d="m248 202-49 42 22 25 72-50M308 204l82 40-15 27-92-36" fill="#111318"/>
+  <text x="26" y="273" fill="#fff" opacity=".55" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">MUAY THAI</text>
+</svg>

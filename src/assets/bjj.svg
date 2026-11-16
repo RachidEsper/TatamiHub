@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+  <rect width="560" height="300" fill="#263443"/>
+  <circle cx="446" cy="54" r="150" fill="#ffffff" opacity=".045"/>
+  <path d="M184 72 119 115l28 132h266l28-132-65-43-41 57-55-19-55 19z" fill="#d6e2eb"/>
+  <path d="m225 129 55 49 55-49-21 100h-68z" fill="#f7fafc"/>
+  <path d="m205 142 75 51 75-51M217 204h126" fill="none" stroke="#34495e" stroke-width="11"/>
+  <path d="M174 218h212v20H174z" fill="#263443"/>
+  <path d="m268 206 14 58 16-58" fill="#34495e"/>
+  <text x="26" y="273" fill="#fff" opacity=".45" font-family="Arial,sans-serif" font-size="14" letter-spacing="5">BRAZILIAN JIU-JITSU</text>
+</svg>

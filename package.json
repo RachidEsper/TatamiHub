@@ -1,0 +1,11 @@
+{
+  "name": "tatamihub-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Frontend de demostración de TatamiHub, sin framework ni backend.",
+  "scripts": {
+    "dev": "python3 -m http.server 5173",
+    "test": "node --test"
+  }
+}
