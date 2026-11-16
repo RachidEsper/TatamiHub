@@ -25,6 +25,8 @@ class ContactMessageAdminTest extends TestCase
         return ContactMessage::create([
             'name' => 'Sofía Ramírez',
             'email' => 'sofia@example.com',
+            'phone' => '+54 11 5555-0142',
+            'reason' => 'precios',
             'message' => 'Quisiera saber si hay clases para principiantes.',
             ...$attributes,
         ]);
@@ -48,12 +50,14 @@ class ContactMessageAdminTest extends TestCase
         $this->post('/contacto', [
             'name' => 'Julián Pérez',
             'email' => 'julian@example.com',
+            'reason' => 'clase_prueba',
             'message' => 'Hola, ¿tienen clases de Muay Thai los sábados?',
         ]);
 
         $this->actingAs($this->admin)->get('/mensajes')
             ->assertOk()
             ->assertSee('Julián Pérez')
+            ->assertSee('Clase de prueba')
             ->assertSee('Nuevo');
     }
 
@@ -74,6 +78,8 @@ class ContactMessageAdminTest extends TestCase
         $this->actingAs($this->admin)->get("/mensajes/{$message->id}")
             ->assertOk()
             ->assertSee('Quisiera saber si hay clases para principiantes.')
+            ->assertSee('+54 11 5555-0142')
+            ->assertSee('Precios')
             ->assertDontSee('sin leer');
 
         $this->assertNotNull($message->fresh()->read_at);

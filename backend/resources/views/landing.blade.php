@@ -181,17 +181,35 @@
                         <div class="alert alert-success" role="status">{{ session('contact_status') }}</div>
                     @endif
 
-                    <div class="field">
-                        <label for="contact-name">Nombre</label>
-                        <input id="contact-name" name="name" class="input" value="{{ old('name') }}"
-                               placeholder="Tu nombre" maxlength="120" autocomplete="name" required>
-                        @error('name', 'contact') <span class="field-error">{{ $message }}</span> @enderror
-                    </div>
-                    <div class="field">
-                        <label for="contact-email">Correo</label>
-                        <input id="contact-email" name="email" type="email" class="input" value="{{ old('email') }}"
-                               placeholder="nombre@correo.com" maxlength="255" autocomplete="email" required>
-                        @error('email', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="contact-name">Nombre</label>
+                            <input id="contact-name" name="name" class="input" value="{{ old('name') }}"
+                                   placeholder="Tu nombre" maxlength="120" autocomplete="name" required>
+                            @error('name', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="field">
+                            <label for="contact-email">Correo</label>
+                            <input id="contact-email" name="email" type="email" class="input" value="{{ old('email') }}"
+                                   placeholder="nombre@correo.com" maxlength="255" autocomplete="email" required>
+                            @error('email', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="field">
+                            <label for="contact-phone">Teléfono <span class="optional">(opcional)</span></label>
+                            <input id="contact-phone" name="phone" type="tel" class="input" value="{{ old('phone') }}"
+                                   placeholder="+54 11 5555-0000" maxlength="30" autocomplete="tel">
+                            @error('phone', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="field">
+                            <label for="contact-reason">Motivo</label>
+                            <select id="contact-reason" name="reason" class="select" required>
+                                <option value="" disabled @selected(! old('reason'))>Seleccioná un motivo</option>
+                                @foreach (\App\Models\ContactMessage::REASONS as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('reason') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('reason', 'contact') <span class="field-error">{{ $message }}</span> @enderror
+                        </div>
                     </div>
                     <div class="field">
                         <label for="contact-message">Mensaje</label>

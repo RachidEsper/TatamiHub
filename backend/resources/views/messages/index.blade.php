@@ -23,6 +23,7 @@
                         <th scope="col">Estado</th>
                         <th scope="col">Nombre</th>
                         <th scope="col">Correo</th>
+                        <th scope="col">Motivo</th>
                         <th scope="col">Mensaje</th>
                         <th scope="col">Recibido</th>
                         <th scope="col"><span class="sr-only">Acciones</span></th>
@@ -40,6 +41,7 @@
                             </td>
                             <td><a class="text-link" href="{{ route('messages.show', $message) }}">{{ $message->name }}</a></td>
                             <td>{{ $message->email }}</td>
+                            <td><span class="badge blue">{{ $message->reasonLabel() }}</span></td>
                             <td class="excerpt">{{ \Illuminate\Support\Str::limit($message->message, 60) }}</td>
                             <td>{{ $message->created_at->format('d/m/Y H:i') }}</td>
                             <td class="actions">

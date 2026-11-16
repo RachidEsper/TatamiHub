@@ -6,6 +6,7 @@ use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ContactController extends Controller
 {
@@ -20,12 +21,21 @@ class ContactController extends Controller
         $validator = Validator::make([
             'name' => trim((string) $request->input('name')),
             'email' => mb_strtolower(trim((string) $request->input('email'))),
+            'phone' => trim((string) $request->input('phone')) ?: null,
+            'reason' => (string) $request->input('reason'),
             'message' => trim((string) $request->input('message')),
         ], [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255'],
+            // Opcional: dígitos, espacios, +, -, paréntesis (ej. +54 11 5555-0142).
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s()\-]{6,}$/'],
+            'reason' => ['required', Rule::in(array_keys(ContactMessage::REASONS))],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ], [
+            'phone.max' => 'El teléfono no puede superar :max caracteres.',
+            'phone.regex' => 'Ingresá un teléfono válido (solo números, espacios, +, - o paréntesis).',
+            'reason.required' => 'Seleccioná el motivo de tu consulta.',
+            'reason.in' => 'Seleccioná un motivo válido.',
             'name.required' => 'Ingresá tu nombre.',
             'name.max' => 'El nombre no puede superar :max caracteres.',
             'email.required' => 'Ingresá tu correo.',

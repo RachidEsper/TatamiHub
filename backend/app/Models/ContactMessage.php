@@ -7,9 +7,23 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** Mensaje recibido desde el formulario de contacto de la landing. */
-#[Fillable(['name', 'email', 'message'])]
+#[Fillable(['name', 'email', 'phone', 'reason', 'message'])]
 class ContactMessage extends Model
 {
+    /** Motivos válidos del formulario con su nombre visible. */
+    public const REASONS = [
+        'consulta' => 'Consulta general',
+        'clase_prueba' => 'Clase de prueba',
+        'horarios' => 'Horarios',
+        'precios' => 'Precios',
+        'otro' => 'Otro',
+    ];
+
+    public function reasonLabel(): string
+    {
+        return self::REASONS[$this->reason] ?? $this->reason;
+    }
+
     protected function casts(): array
     {
         return [

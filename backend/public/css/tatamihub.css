@@ -102,6 +102,7 @@ p { color: var(--muted); }
 .input, .select, .textarea { width: 100%; min-height: 43px; padding: 10px 12px; background: #fff; border: 1px solid #cdd3dc; border-radius: 8px; color: var(--ink); outline: none; }
 .input:focus, .select:focus, .textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px #d63b3b22; }
 .field-hint { font-size: .77rem; color: var(--muted); }
+.optional { font-weight: 500; color: var(--muted); }
 .field-error { font-size: .8rem; font-weight: 650; color: #a8232a; }
 .checkbox { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -134,7 +135,7 @@ td.excerpt { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-
 .message-body { white-space: pre-line; overflow-wrap: anywhere; font-size: .95rem; }
 
 /* Detalle de usuario */
-.details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0; }
 .details dt { font-size: .73rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .details dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 
