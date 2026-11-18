@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * Usuario del sistema: administrador o alumno.
+ * "role" es asignable, pero solo desde el CRUD de usuarios, que exige ser admin.
+ * La contraseña y el token de "Recordarme" nunca se incluyen al serializar.
+ */
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -28,11 +33,13 @@ class User extends Authenticatable
         self::ROLE_ALUMNO => 'Alumno',
     ];
 
+    /** Base del Gate "admin" (ver AppServiceProvider). */
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
+    /** Nombre visible del rol ("Administrador" o "Alumno"). */
     public function roleLabel(): string
     {
         return self::ROLES[$this->role] ?? $this->role;
@@ -45,7 +52,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the attributes that should be cast.
+     * "hashed" aplica bcrypt automáticamente al asignar la contraseña.
      *
      * @return array<string, string>
      */

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
 
+/** Validación de la edición de usuario: la contraseña es opcional. */
 class UpdateUserRequest extends UserRequest
 {
     /** @return array<string, mixed> */

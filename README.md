@@ -118,7 +118,7 @@ Las fechas de las clases se calculan desde el día en que se ejecuta el seeder. 
   - Validación en el servidor y contraseñas con hash.
   - La sesión se regenera al ingresar.
   - Límite de 5 intentos por minuto en el login y en el formulario de contacto.
-  - Cabeceras de seguridad (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`) en `app/Http/Middleware/SecurityHeaders.php`.
+  - Cabeceras de seguridad (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` y HSTS bajo HTTPS) en `app/Http/Middleware/SecurityHeaders.php`.
 - **Accesibilidad (WCAG 2.1 AA):**
   - Enlace "Saltar al contenido" y foco visible.
   - Contraste suficiente.
@@ -126,6 +126,8 @@ Las fechas de las clases se calculan desde el día en que se ejecuta el seeder. 
   - Textos para lectores de pantalla en las acciones de cada fila.
   - Páginas de error en español.
   - Se respeta la preferencia del sistema de reducir animaciones.
+
+La documentación técnica completa (rutas, base de datos, cada archivo del código y la auditoría de seguridad y accesibilidad criterio por criterio) está en [docs/backend.md](docs/backend.md).
 
 ### Si se publica en un servidor
 
@@ -147,7 +149,7 @@ cd backend
 ./vendor/bin/sail artisan test
 ```
 
-Hay 50 pruebas que cubren login, CRUD de usuarios, reservas (cupo, duplicados, cancelación), contacto, mensajes, cabeceras de seguridad y accesibilidad. Usan una base de datos separada (`testing`), así que no modifican los datos de desarrollo.
+Hay 55 pruebas que cubren login, CRUD de usuarios, reservas (cupo, duplicados, cancelación), contacto, mensajes, cabeceras de seguridad y accesibilidad. Usan una base de datos separada (`testing`), así que no modifican los datos de desarrollo.
 
 ## Demo del frontend original
 

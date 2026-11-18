@@ -24,6 +24,11 @@ class ClassSession extends Model
     /** Horas de anticipación mínimas para cancelar una reserva. */
     public const CANCEL_LIMIT_HOURS = 2;
 
+    /**
+     * Convierte las fechas a Carbon y el cupo a entero al leerlos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -39,6 +44,7 @@ class ClassSession extends Model
         return $this->hasMany(Booking::class);
     }
 
+    /** Si ya pasó la hora de inicio. Una clase iniciada no admite reservas. */
     public function hasStarted(): bool
     {
         return $this->starts_at->isPast();
@@ -50,6 +56,7 @@ class ClassSession extends Model
         return $this->starts_at->copy()->subHours(self::CANCEL_LIMIT_HOURS);
     }
 
+    /** Si todavía se está antes del límite de cancelación (CANCEL_LIMIT_HOURS antes del inicio). */
     public function canBeCancelled(): bool
     {
         return now()->lt($this->cancellationDeadline());

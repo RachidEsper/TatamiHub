@@ -9,6 +9,7 @@ use Illuminate\View\View;
 /** Bandeja de mensajes de contacto. Las rutas exigen el permiso "admin". */
 class ContactMessageController extends Controller
 {
+    /** Lista paginada de mensajes: primero los no leídos y, dentro de cada grupo, los más nuevos. */
     public function index(): View
     {
         $messages = ContactMessage::query()
@@ -27,6 +28,7 @@ class ContactMessageController extends Controller
         return view('messages.show', ['message' => $message]);
     }
 
+    /** Elimina el mensaje definitivamente. */
     public function destroy(ContactMessage $message): RedirectResponse
     {
         $message->delete();

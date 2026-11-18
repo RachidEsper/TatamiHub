@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+/** Validación del alta de usuario: correo único y contraseña obligatoria. */
 class StoreUserRequest extends UserRequest
 {
     /** @return array<string, mixed> */

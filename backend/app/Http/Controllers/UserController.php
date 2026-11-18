@@ -12,6 +12,7 @@ use Illuminate\View\View;
 /** CRUD de usuarios. Las rutas exigen el permiso "admin" (ver routes/web.php). */
 class UserController extends Controller
 {
+    /** Lista paginada (10 por página) con la cantidad de reservas de cada usuario. */
     public function index(): View
     {
         $users = User::query()->withCount('bookings')->orderBy('name')->paginate(10);
@@ -19,11 +20,13 @@ class UserController extends Controller
         return view('users.index', ['users' => $users]);
     }
 
+    /** Formulario de alta, con el rol "alumno" preseleccionado. */
     public function create(): View
     {
         return view('users.create', ['user' => new User(['role' => User::ROLE_ALUMNO])]);
     }
 
+    /** Crea el usuario con los datos ya validados por StoreUserRequest. */
     public function store(StoreUserRequest $request): RedirectResponse
     {
         // La contraseña se guarda hasheada por el cast "hashed" del modelo.
@@ -32,6 +35,7 @@ class UserController extends Controller
         return redirect()->route('users.show', $user)->with('status', 'Usuario creado correctamente.');
     }
 
+    /** Detalle del usuario y sus reservas ordenadas por fecha de la clase. */
     public function show(User $user): View
     {
         $bookings = $user->bookings()
@@ -44,11 +48,13 @@ class UserController extends Controller
         return view('users.show', ['user' => $user, 'bookings' => $bookings]);
     }
 
+    /** Formulario de edición (el mismo parcial que el alta). */
     public function edit(User $user): View
     {
         return view('users.edit', ['user' => $user]);
     }
 
+    /** Guarda los cambios. Si la contraseña viene vacía, se conserva la actual. */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $data = $request->validated();
@@ -67,6 +73,7 @@ class UserController extends Controller
         return redirect()->route('users.show', $user)->with('status', 'Usuario actualizado correctamente.');
     }
 
+    /** Elimina al usuario. El administrador no puede eliminarse a sí mismo. */
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($user->is($request->user())) {
