@@ -53,10 +53,10 @@
 
     <main id="main" class="container page" tabindex="-1">
         @if (session('status'))
-            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+            <div class="alert alert-success" role="status" tabindex="-1" data-flash>{{ session('status') }}</div>
         @endif
         @if (session('error'))
-            <div class="alert alert-error" role="alert">{{ session('error') }}</div>
+            <div class="alert alert-error" role="alert" tabindex="-1" data-flash>{{ session('error') }}</div>
         @endif
 
         @yield('content')

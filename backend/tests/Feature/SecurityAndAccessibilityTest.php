@@ -34,6 +34,14 @@ class SecurityAndAccessibilityTest extends TestCase
         $this->get('/no-existe')->assertNotFound()->assertHeader('X-Frame-Options', 'DENY');
     }
 
+    public function test_hsts_is_only_sent_over_https(): void
+    {
+        $this->get('/')->assertHeaderMissing('Strict-Transport-Security');
+
+        $this->get('https://localhost/')
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
     public function test_reply_link_encodes_the_email_address(): void
     {
         $message = ContactMessage::create([
@@ -117,6 +125,37 @@ class SecurityAndAccessibilityTest extends TestCase
             ->assertSee('Reservar<span class="sr-only"> Muay Thai,', false)
             ->assertSee('role="status" aria-live="polite"', false)
             ->assertSee('role="region" aria-label="Clases disponibles" tabindex="0"', false);
+    }
+
+    public function test_flash_messages_can_receive_focus(): void
+    {
+        $class = ClassSession::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->from('/clases')
+            ->followingRedirects()
+            ->post("/clases/{$class->id}/reservas")
+            ->assertSee('role="status" tabindex="-1" data-flash', false);
+    }
+
+    public function test_non_cancellable_booking_explains_why_in_text(): void
+    {
+        $user = User::factory()->create();
+        $class = ClassSession::factory()->startingIn(60)->create();
+        $class->bookings()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)
+            ->get('/mis-reservas')
+            ->assertSee('No cancelable')
+            ->assertSee('solo se puede cancelar hasta 2 horas antes del inicio', false)
+            ->assertDontSee('title="Solo se puede cancelar', false);
+    }
+
+    public function test_decorative_images_are_hidden_from_screen_readers(): void
+    {
+        $this->get('/')
+            ->assertSee('<span class="badge green" aria-hidden="true">●</span>', false)
+            ->assertDontSee('alt="Ilustración de Boxeo"', false);
     }
 
     public function test_error_pages_are_in_spanish(): void
