@@ -48,7 +48,9 @@
                                 @elseif ($class->ends_at->isPast())
                                     <span class="badge">Finalizada</span>
                                 @else
-                                    <span class="badge amber" title="Solo se puede cancelar hasta {{ \App\Models\ClassSession::CANCEL_LIMIT_HOURS }} horas antes">No cancelable</span>
+                                    {{-- El motivo va como texto (no solo en title), así lo leen teclado, táctil y lectores de pantalla. --}}
+                                    <span class="badge amber">No cancelable</span>
+                                    <span class="sr-only">: solo se puede cancelar hasta {{ \App\Models\ClassSession::CANCEL_LIMIT_HOURS }} horas antes del inicio.</span>
                                 @endif
                             </td>
                         </tr>

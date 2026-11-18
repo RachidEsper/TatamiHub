@@ -6,6 +6,7 @@ use App\Models\ClassSession;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/** Horarios de clases para usuarios con sesión iniciada. */
 class ClassSessionController extends Controller
 {
     /** Horarios vigentes (que todavía no terminaron) con sus cupos libres. */

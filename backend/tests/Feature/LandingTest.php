@@ -36,6 +36,16 @@ class LandingTest extends TestCase
             ->assertDontSee('Clase Pasada');
     }
 
+    public function test_discipline_cards_use_existing_photos(): void
+    {
+        $response = $this->get('/')->assertOk();
+
+        foreach (['bjj.jpg', 'boxeo.jpg', 'muaythai.jpg', 'mma.webp'] as $photo) {
+            $response->assertSee("img/{$photo}", false);
+            $this->assertFileExists(public_path("img/{$photo}"));
+        }
+    }
+
     public function test_logged_in_users_see_a_link_to_their_classes(): void
     {
         $this->actingAs(User::factory()->create())

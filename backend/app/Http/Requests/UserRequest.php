@@ -13,11 +13,13 @@ use Illuminate\Validation\Rule;
  */
 abstract class UserRequest extends FormRequest
 {
+    /** Segunda barrera además del middleware "can:admin" de las rutas. */
     public function authorize(): bool
     {
         return $this->user()?->can('admin') ?? false;
     }
 
+    /** Normaliza antes de validar: sin espacios sobrantes y correo en minúsculas. */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -26,7 +28,11 @@ abstract class UserRequest extends FormRequest
         ]);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Reglas iguales en alta y edición. El rol solo puede ser uno de User::ROLES.
+     *
+     * @return array<string, mixed>
+     */
     protected function commonRules(): array
     {
         return [
@@ -45,7 +51,11 @@ abstract class UserRequest extends FormRequest
         return ['string', 'min:8', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'confirmed'];
     }
 
-    /** @return array<string, string> */
+    /**
+     * Mensajes de error en español.
+     *
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -61,7 +71,11 @@ abstract class UserRequest extends FormRequest
         ];
     }
 
-    /** @return array<string, string> */
+    /**
+     * Nombres visibles de los campos para reemplazar :attribute en los mensajes.
+     *
+     * @return array<string, string>
+     */
     public function attributes(): array
     {
         return [

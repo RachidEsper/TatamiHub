@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/** Reservas del alumno: listar, reservar y cancelar. Requiere sesión iniciada. */
 class BookingController extends Controller
 {
     /** Reservas del usuario actual, ordenadas por fecha de la clase. */
@@ -67,7 +68,10 @@ class BookingController extends Controller
             .$classSession->starts_at->translatedFormat('d/m H:i').' h.');
     }
 
-    /** Cancela (elimina) una reserva propia hasta 2 horas antes de la clase. */
+    /**
+     * Cancela (elimina) una reserva propia hasta 2 horas antes de la clase.
+     * Si la reserva es de otro usuario responde 403, aunque sea administrador.
+     */
     public function destroy(Request $request, Booking $booking): RedirectResponse
     {
         abort_unless($booking->user_id === $request->user()->id, 403);

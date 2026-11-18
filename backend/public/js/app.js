@@ -44,5 +44,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // 4. Si el servidor devolvió errores de validación, lleva el foco al primer campo con error.
-  document.querySelector("[aria-invalid='true']")?.focus();
+  //    Si no, y hay un mensaje de resultado (reserva confirmada, error, etc.), lo enfoca:
+  //    los lectores de pantalla no siempre anuncian un role="status" que ya estaba al cargar.
+  const target = document.querySelector("[aria-invalid='true']") ?? document.querySelector("[data-flash]");
+  target?.focus();
 });

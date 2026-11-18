@@ -19,11 +19,13 @@ class ContactMessage extends Model
         'otro' => 'Otro',
     ];
 
+    /** Nombre visible del motivo (ej. "clase_prueba" → "Clase de prueba"). */
     public function reasonLabel(): string
     {
         return self::REASONS[$this->reason] ?? $this->reason;
     }
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
@@ -31,11 +33,16 @@ class ContactMessage extends Model
         ];
     }
 
+    /** Un mensaje está leído si tiene fecha de lectura. */
     public function isRead(): bool
     {
         return $this->read_at !== null;
     }
 
+    /**
+     * Guarda la fecha de lectura la primera vez que se abre.
+     * Usa forceFill porque read_at no es asignable desde el formulario.
+     */
     public function markAsRead(): void
     {
         if (! $this->isRead()) {
@@ -43,7 +50,11 @@ class ContactMessage extends Model
         }
     }
 
-    /** @param Builder<ContactMessage> $query */
+    /**
+     * Filtro para consultas: ContactMessage::query()->unread().
+     *
+     * @param  Builder<ContactMessage>  $query
+     */
     public function scopeUnread(Builder $query): void
     {
         $query->whereNull('read_at');
