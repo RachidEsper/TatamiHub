@@ -1,10 +1,11 @@
 @php
     // Contenido fijo de la landing, tomado del frontend de demostración (src/pages/public.js).
+    // "image" es la foto de la tarjeta, dentro de public/img.
     $disciplines = [
-        ['name' => 'Brazilian Jiu-Jitsu', 'slug' => 'bjj', 'description' => 'Técnica, estrategia y control en cada movimiento.'],
-        ['name' => 'Boxeo', 'slug' => 'boxeo', 'description' => 'Velocidad, coordinación y carácter dentro del ring.'],
-        ['name' => 'Muay Thai', 'slug' => 'muaythai', 'description' => 'Una disciplina completa de golpes, defensa y resistencia.'],
-        ['name' => 'MMA', 'slug' => 'mma', 'description' => 'Entrenamiento integral de combate y acondicionamiento.'],
+        ['name' => 'Brazilian Jiu-Jitsu', 'slug' => 'bjj', 'image' => 'bjj.jpg', 'description' => 'Técnica, estrategia y control en cada movimiento.'],
+        ['name' => 'Boxeo', 'slug' => 'boxeo', 'image' => 'boxeo.jpg', 'description' => 'Velocidad, coordinación y carácter dentro del ring.'],
+        ['name' => 'Muay Thai', 'slug' => 'muaythai', 'image' => 'muaythai.jpg', 'description' => 'Una disciplina completa de golpes, defensa y resistencia.'],
+        ['name' => 'MMA', 'slug' => 'mma', 'image' => 'mma.webp', 'description' => 'Entrenamiento integral de combate y acondicionamiento.'],
     ];
     $instructors = [
         ['name' => 'Martín Ríos', 'initials' => 'MR', 'specialty' => 'BJJ y MMA', 'bio' => 'Cinturón negro con diez años formando atletas de todos los niveles.'],
@@ -64,7 +65,7 @@
                 <div class="hero-art">
                     <img src="{{ asset('img/hero.svg') }}" alt="Ilustración de dos atletas entrenando artes marciales">
                     <div class="hero-float">
-                        <span class="badge green">●</span>
+                        <span class="badge green" aria-hidden="true">●</span>
                         <span><strong>Reservas simples</strong>Elegí tu clase y entrená</span>
                     </div>
                 </div>
@@ -88,7 +89,8 @@
                     @foreach ($disciplines as $discipline)
                         <article class="card discipline-card">
                             <div class="discipline-visual {{ $discipline['slug'] }}">
-                                <img src="{{ asset('img/'.$discipline['slug'].'.svg') }}" alt="Ilustración de {{ $discipline['name'] }}" loading="lazy">
+                                {{-- Decorativa: el nombre de la disciplina ya está en el título de la tarjeta. --}}
+                                <img src="{{ asset('img/'.$discipline['image']) }}" alt="" loading="lazy">
                             </div>
                             <div class="card-body">
                                 <h3>{{ $discipline['name'] }}</h3>
